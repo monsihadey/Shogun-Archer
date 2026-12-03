@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Shogun Archers</title>
+  <link rel="icon" type="image/x-icon" href="./TemplateData/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./TemplateData/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./TemplateData/apple-touch-icon.png" />
+  <link rel="manifest" href="./TemplateData/manifest.json" />
+<link rel="stylesheet" href="./TemplateData/style.css?v=2.8" />
+  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
+  <script src="./Build/three.min.js"></script>
+<style>
+  /* MASSIVE ANDROID COMIC GAME LOADING SPLASH (INLINED FOR INSTANT FRAME-0 PAINT!) */
+  html, body { margin: 0; padding: 0; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #studio-splash {
+    position: fixed; inset: 0; z-index: 10000; overflow: hidden;
+    background: radial-gradient(circle at 50% 48%, #2563eb 0%, #1d4ed8 32%, #0f1f5c 72%, #070b1a 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s ease;
+  }
+  #studio-splash.splash-done { opacity: 0; transform: scale(1.12); visibility: hidden; pointer-events: none; }
+  .sp-sunburst {
+    position: absolute; left: 50%; top: 50%; width: 240vmax; height: 240vmax; pointer-events: none;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 224, 51, 0.22) 0deg 9deg,
+      rgba(56, 189, 248, 0.08) 9deg 18deg,
+      rgba(7, 11, 26, 0.0) 18deg 24deg
+    );
+    animation: spSpin 14s linear infinite;
+  }
+  .sp-halftone {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(11, 14, 20, 0.34) 2px, transparent 2px);
+    background-size: 12px 12px;
+  }
+  .sp-frame-border {
+    position: absolute; inset: 10px; pointer-events: none;
+    border: 5px solid #0b0e14; border-radius: 18px;
+    box-shadow: inset 0 0 0 3px rgba(255, 224, 51, 0.45), inset 0 0 64px rgba(5, 8, 18, 0.72);
+  }
+  .sp-arrow-streak {
+    position: absolute; height: 4px; width: 140px; border-radius: 99px; pointer-events: none;
+    background: linear-gradient(90deg, transparent 0%, #38bdf8 55%, #ffffff 100%);
+    box-shadow: 0 0 12px #38bdf8;
+    opacity: 0.75;
+    animation: spStreak 1.6s linear infinite;
+  }
+  .sp-arrow-streak.s1 { top: 20%; left: -160px; animation-delay: 0s; }
+  .sp-arrow-streak.s2 { top: 74%; left: -160px; animation-delay: 0.65s; background: linear-gradient(90deg, transparent, #ffe033 55%, #ffffff); box-shadow: 0 0 12px #ffe033; }
+  .sp-arrow-streak.s3 { top: 44%; left: -160px; animation-delay: 1.15s; width: 110px; }
+  .sp-comic-pow {
+    position: absolute; pointer-events: none; z-index: 1;
+    padding: 5px 14px; border: 3.5px solid #0b0e14; border-radius: 10px;
+    font-family: 'Black Ops One', 'Impact', 'Arial Black', sans-serif; font-size: clamp(16px, 2.6vw, 24px);
+    letter-spacing: 1.5px; box-shadow: 5px 5px 0 #0b0e14;
+    animation: spPowPulse 1.5s ease-in-out infinite;
+  }
+  .sp-comic-pow.p1 { top: 13%; left: 7%; background: #ff3b30; color: #fff59d; transform: rotate(-14deg); }
+  .sp-comic-pow.p2 { bottom: 15%; right: 7%; background: #ffe033; color: #0b0e14; transform: rotate(11deg); animation-delay: 0.75s; }
+  @keyframes spSpin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+  @keyframes spStreak { from { transform: translateX(0) rotate(-6deg); opacity: 0; } 15% { opacity: 0.85; } 85% { opacity: 0.85; } to { transform: translateX(calc(100vw + 340px)) rotate(-6deg); opacity: 0; } }
+  @keyframes spPowPulse { 0%,100% { scale: 1; } 50% { scale: 1.1; } }
+  @keyframes spSlam {
+    0%   { transform: scale(1.75) skewX(-8deg) rotate(-4deg); opacity: 0; }
+    65%  { transform: scale(0.94) skewX(-8deg) rotate(-2deg); opacity: 1; }
+    100% { transform: scale(1.0) skewX(-8deg) rotate(-2deg); opacity: 1; }
+  }
+  @keyframes spHeroFloat {
+    0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+    50%      { transform: translateY(-7px) rotate(-1deg) scale(1.04); }
+  }
+  @keyframes spCandy { from { background-position: 0 0; } to { background-position: 44px 0; } }
+
+  .sp-center {
+    position: relative; z-index: 3;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    padding: 0 22px; text-align: center;
+  }
+  .sp-hero-row {
+    display: flex; align-items: center; justify-content: center; gap: clamp(14px, 3vw, 28px);
+    flex-wrap: wrap;
+  }
+  .sp-emblem-wrap { position: relative; animation: spHeroFloat 2s ease-in-out infinite; }
+  .sp-emblem-glow {
+    position: absolute; inset: -16px; border-radius: 32px; pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 224, 51, 0.75) 0%, rgba(255, 94, 0, 0.25) 55%, transparent 75%);
+  }
+  .sp-emblem {
+    position: relative; width: clamp(92px, 19vh, 134px); height: clamp(92px, 19vh, 134px);
+    border-radius: 22px; border: 5px solid #0b0e14; background: #0f172a; overflow: hidden;
+    box-shadow: 8px 8px 0 #0b0e14, inset 0 3px 0 rgba(255,255,255,0.45);
+  }
+  .sp-stamp {
+    position: absolute; top: -11px; right: -16px; z-index: 2;
+    padding: 3px 10px; border-radius: 8px; border: 3px solid #0b0e14;
+    background: linear-gradient(180deg, #ff4757, #c8102e); color: #fff59d;
+    font-family: 'Black Ops One', 'Impact', sans-serif; font-size: 11.5px; letter-spacing: 1px;
+    transform: rotate(11deg); box-shadow: 3.5px 3.5px 0 #0b0e14;
+  }
+  .sp-title-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .sp-title {
+    font-family: 'Black Ops One', 'Impact', 'Arial Black', sans-serif;
+    font-size: clamp(36px, 7.2vw, 72px); letter-spacing: 2.5px; line-height: 0.92;
+    color: #ffe033; text-transform: uppercase;
+    -webkit-text-stroke: 3.5px #0b0e14;
+    text-shadow: 0 5px 0 #0b0e14, 7px 9px 0 #0b0e14, 0 0 32px rgba(255, 200, 0, 0.55);
+    animation: spSlam 0.5s cubic-bezier(0.2, 1.35, 0.35, 1) both;
+  }
+  .sp-title span {
+    display: block; color: #ffffff;
+    text-shadow: 0 5px 0 #0b0e14, 7px 9px 0 #0b0e14, 0 0 28px rgba(56, 189, 248, 0.65);
+  }
+  .sp-tagline {
+    padding: 4px 14px; border-radius: 8px; border: 3px solid #0b0e14;
+    background: #0b0e14; color: #38bdf8; transform: skewX(-10deg);
+    font-family: 'Chakra Petch', 'Impact', sans-serif; font-size: clamp(10.5px, 1.5vw, 13px);
+    font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.45);
+  }
+  .sp-bar-shell {
+    position: relative; width: min(500px, 84vw); margin-top: 8px;
+    transform: skewX(-11deg);
+  }
+  .sp-bar-track {
+    position: relative; width: 100%; height: 28px; border-radius: 12px;
+    background: #091022; border: 4.5px solid #0b0e14; padding: 3px;
+    box-shadow: 7px 7px 0 #0b0e14, inset 0 4px 8px rgba(0,0,0,0.8);
+    overflow: hidden;
+  }
+  .sp-bar-fill {
+    position: relative; height: 100%; width: 15%; border-radius: 6px;
+    background-color: #84e01b;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #d6ff4d 0px, #d6ff4d 14px,
+      #65cf12 14px, #65cf12 28px
+    );
+    background-size: 44px 44px;
+    animation: spCandy 0.45s linear infinite;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.75), 0 0 18px rgba(159, 224, 75, 0.85);
+    transition: width 0.24s ease-out;
+  }
+  .sp-bar-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    width: min(500px, 84vw); margin-top: 2px; gap: 10px;
+  }
+  .sp-pct-pill {
+    padding: 4px 14px; border-radius: 8px; border: 3px solid #0b0e14;
+    background: linear-gradient(180deg, #ffe033, #f59e0b); color: #0b0e14;
+    font-family: 'Black Ops One', 'Impact', sans-serif; font-size: 13px; letter-spacing: 1.2px;
+    transform: skewX(-10deg); box-shadow: 4px 4px 0 #0b0e14; white-space: nowrap;
+  }
+  .sp-tip {
+    font-family: 'Chakra Petch', sans-serif; font-size: clamp(10.5px, 1.4vw, 12.5px);
+    font-weight: 800; color: #e2e8f0; text-shadow: 2px 2px 0 #0b0e14;
+    letter-spacing: 0.4px; text-align: right;
+  }
+</style>
+</head>
+<body>
+  <!-- MASSIVE ANDROID COMIC ANIMATED LOADING SPLASH -->
+  <div id="studio-splash" aria-label="Loading Shogun Archers">
+    <div class="sp-sunburst"></div>
+    <div class="sp-halftone"></div>
+    <div class="sp-frame-border"></div>
+    <div class="sp-arrow-streak s1"></div>
+    <div class="sp-arrow-streak s2"></div>
+    <div class="sp-arrow-streak s3"></div>
+    <div class="sp-comic-pow p1">BAM!</div>
+    <div class="sp-comic-pow p2">HEADSHOT!</div>
+    <div class="sp-center">
+      <div class="sp-hero-row">
+        <div class="sp-emblem-wrap">
+          <div class="sp-emblem-glow"></div>
+          <div class="sp-emblem">
+            <img src="./TemplateData/favicon.png" alt="Shogun Archers" style="width:100%;height:100%;object-fit:cover;display:block;" />
+          </div>
+          <div class="sp-stamp">3D RAGDOLL!</div>
+        </div>
+        <div class="sp-title-stack">
+          <div class="sp-title">SHOGUN<span>ARCHERS</span></div>
+          <div class="sp-tagline">⚔ LEGENDARY BOWS • BOSS ARENA ⚔</div>
+        </div>
+      </div>
+      <div class="sp-bar-shell">
+        <div class="sp-bar-track"><div class="sp-bar-fill" id="splash-bar-fill"></div></div>
+      </div>
+      <div class="sp-bar-meta">
+        <div class="sp-pct-pill" id="splash-pct">LOADING • 15%</div>
+        <div class="sp-tip" id="splash-tip">TIP: TNT &amp; ROCKET SHATTER LV1–2 ARMOR IN 1 SHOT!</div>
+      </div>
+    </div>
+  </div>
+
+<div id="stage">
+  <canvas id="game-2d"></canvas>
+  <canvas id="arrows-3d"></canvas>
+  <canvas id="vfx-2d"></canvas>
+</div>
+<div id="fx-flash"></div>
+
+<!-- ULTRA-CLEAN IN-BATTLE HUD -->
+<div class="hud-topleft">
+  <div class="skull-readout">
+    <span class="skull-icon">💀</span>
+    <span id="hud-skulls">500</span>
+  </div>
+</div>
+
+<div id="wave-banner" style="position:fixed;top:16%;left:50%;transform:translate(-50%,-50%) scale(0.85);z-index:16;pointer-events:none;opacity:0;transition:opacity 0.25s,transform 0.25s;font-family:var(--font-display);font-size:34px;letter-spacing:0.08em;color:#ffd000;text-shadow:0 4px 0 #141922, 0 0 22px rgba(255,180,0,0.65);text-align:center;">WAVE 1</div>
+<div class="hud-topright">
+  <div class="score-badge" id="hud-score">SCORE 0</div>
+</div>
+
+<div class="hud-bottomright">
+  <button class="g-btn pause-sq zoom-sq" id="btn-zoom3d" title="Toggle 3D Zoom" style="background:linear-gradient(180deg,#ab47bc,#6a1b9a);color:#fff;">🔍</button>
+  <button class="g-btn pause-sq" id="btn-settings" title="Pause &amp; Home Menu">⏸</button>
+</div>
+
+<!-- CLEAN COMIC ANDROID GAME HOME MENU (COMPACT SCROLLABLE ARMORY DOCK + CLEAN UNCLIPPED COVER-FLOW ARROW WHEEL) -->
+<div id="home-menu">
+  <div class="hm-hero-play-wrap">
+    <button class="hm-play-btn" id="hm-play-btn">▶ PLAY</button>
+  </div>
+  <div class="hm-bottom-dock" id="home-upgrades-col"></div>
+  <div class="home-arrows-col">
+    <div class="hm-wheel-stage">
+      <div class="hm-wheel-reticle"></div>
+      <div id="home-arrows-scroll"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ON-TOWER EMBEDDED PLAYER HUD -->
+<div id="tower-hud">
+  <div class="tower-lives">🪽 <span id="hud-lives">2</span> 🪽</div>
+  <div class="tower-bars-row">
+    <div class="tower-bars-col">
+      <div class="t-bar">
+        <div class="t-bar-fill hp" id="p-hp-fill"></div>
+        <div class="t-bar-val" id="p-hp-txt">300</div>
+      </div>
+      <div class="t-bar">
+        <div class="t-bar-fill stam" id="p-stam-fill"></div>
+        <div class="t-bar-val" id="p-stam-txt">300</div>
+      </div>
+    </div>
+    <div class="tower-armor-badge" title="Equipped Helmet Tier">
+      <span style="font-size:18px;line-height:1">⛑</span>
+      <span id="hud-armor-lv">4</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- LEFT TOWER EDGE: 3 QUICK-EQUIP RADIO ARROW SLOTS -->
+<div id="tower-slots"></div>
+
+<!-- ARMORY, UPGRADES & 17-ARROW ARSENAL HUB MODAL -->
+<div class="game-modal hidden" id="armory-modal">
+  <div class="hub-layout">
+    <div class="hub-left">
+      <div class="hub-header">
+        <div class="hub-title">ARMORY &amp; UPGRADES</div>
+        <div class="hub-skulls">💀 <span id="armory-skulls">500</span></div>
+      </div>
+      <div class="upg-rows" id="armory-rows"></div>
+      <div class="hub-footer">
+        <span style="font-size:12px;font-weight:700;color:#d6e4ff">Click tier pips (0–5) to equip armor. Click any arrow on the right to equip into your active slot!</span>
+        <button class="g-btn lime" id="close-armory" style="padding:9px 20px;font-size:14px">PLAY / RESUME</button>
+      </div>
+    </div>
+    <div class="hub-arrows-col">
+      <div class="hub-arrows-title">17 STUDIO ARROWS (EQUIP 3)</div>
+      <div class="arrow-sidebar" id="arrow-sidebar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL (MATCHES VIDEO SETTINGS POPUP) -->
+<div class="game-modal hidden" id="settings-modal">
+  <div class="settings-card">
+    <div class="settings-title">SETTINGS</div>
+    <div class="toggle-grid">
+      <div class="toggle-item on" id="tog-sound"><span>SOUND</span><div class="t-pill"></div></div>
+      <div class="toggle-item on" id="tog-shake"><span>SHAKING</span><div class="t-pill"></div></div>
+      <div class="toggle-item on" id="tog-blood"><span>BLOOD</span><div class="t-pill"></div></div>
+      <div class="toggle-item on" id="tog-ai"><span>ENEMY AI</span><div class="t-pill"></div></div>
+      <div class="toggle-item" id="tog-xray"><span>X-RAY</span><div class="t-pill"></div></div>
+    </div>
+    <div class="settings-btns">
+      <button class="g-btn gold" id="btn-mode-switch">MODE: ARCADE</button>
+      <button class="g-btn" id="btn-restart-s">↻ RESET WAVE</button>
+      <button class="g-btn gold" id="btn-open-hub">🏠 HOME MENU</button>
+<button class="g-btn lime" id="btn-continue">CONTINUE</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- COMIC AD-REVIVE MODAL (KEEP SAME SCORE — VALID UP TO 3 TIMES PER RUN!) -->
+<div class="game-modal hidden" id="revive-modal" style="z-index:96;background:rgba(7,10,16,0.88);">
+  <div class="unlock-stage-card" style="width:min(430px,92vw);">
+    <div class="unlock-stripe-hdr" style="background:repeating-linear-gradient(-45deg,#ff3b30,#ff3b30 14px,#c8102e 14px,#c8102e 28px);color:#fff;text-shadow:2px 2px 0 #0b0e14;">💀 YOU FELL! REVIVE?</div>
+    <div class="unlock-info-strip">
+      <div class="unlock-item-name" id="revive-score-txt">KEEP SCORE: 0</div>
+      <div class="unlock-item-stats">
+        <span class="unlock-stat-strip accent" id="revive-left-txt">REVIVES LEFT: 3 / 3</span>
+        <span class="unlock-stat-strip">FULL HP &amp; STAMINA</span>
+      </div>
+      <div class="unlock-btns">
+        <button class="unlock-btn equip" id="btn-watch-revive">📺 REVIVE (AD)</button>
+        <button class="unlock-btn later" id="btn-end-run">END RUN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CRAZYGAMES REWARDED-AD 1-MATCH TRIAL MODAL -->
+<div class="game-modal hidden" id="ad-trial-modal" style="z-index:98;background:rgba(7,10,16,0.92);">
+  <div class="unlock-stage-card" style="width:min(420px,92vw);">
+    <div class="unlock-stripe-hdr" style="background:repeating-linear-gradient(-45deg,#38bdf8,#38bdf8 14px,#0284c7 14px,#0284c7 28px);color:#fff;text-shadow:2px 2px 0 #0b0e14;">📺 FREE 1-MATCH TRIAL</div>
+    <div style="padding:20px 18px;background:linear-gradient(180deg,#182030,#0f1520);color:#fff;">
+      <div id="ad-trial-item" style="font-family:var(--font-display,'Impact',sans-serif);font-size:24px;color:#ffe033;text-shadow:2px 2px 0 #0b0e14;letter-spacing:1px;">ROCKET ARROW</div>
+      <div id="ad-trial-status" style="margin:10px 0 14px;font-size:13px;font-weight:800;color:#cbd5e1;">REWARDED PREVIEW UNLOCKING IN 3s...</div>
+      <div style="width:100%;height:14px;border-radius:99px;border:2.5px solid #0b0e14;background:#0b0e14;overflow:hidden;">
+        <div id="ad-trial-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#38bdf8,#cbff47);transition:width 0.1s linear;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEDICATED GEAR / ARMOR / BOW / UPGRADES DRAWER MODAL -->
+<div class="game-modal hidden" id="gear-drawer-modal">
+  <div class="gear-drawer-card">
+    <div class="gear-drawer-hdr">
+      <div class="gear-drawer-title" id="gear-drawer-title">BOW ARMORY</div>
+      <button class="g-btn lime" id="close-gear-drawer" style="padding:6px 14px;font-size:13px">✕ DONE</button>
+    </div>
+    <div class="gear-drawer-body" id="gear-drawer-body"></div>
+  </div>
+</div>
+
+<!-- STUDIO ANDROID 3D ROTATING UNLOCK SHOWCASE -->
+<div id="unlock-comic-popup" class="hidden">
+  <div class="unlock-stage-card">
+    <div class="unlock-stripe-hdr" id="comic-bam-title">NEW UNLOCK</div>
+    <div class="unlock-3d-stage">
+      <div class="unlock-sunburst"></div>
+      <canvas id="unlock-3d-canvas" width="440" height="178"></canvas>
+    </div>
+    <div class="unlock-info-strip">
+      <div id="comic-inner-box"></div>
+      <div class="unlock-btns">
+        <button class="unlock-btn equip" id="comic-btn-equip">EQUIP NOW</button>
+        <button class="unlock-btn later" id="comic-btn-later">CONTINUE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME OVER MODAL -->
+<div class="game-modal hidden" id="gameover-modal">
+  <div class="settings-card" style="text-align:center">
+    <div class="settings-title" style="color:#ff5252;font-size:30px">DEFEATED</div>
+    <p id="gameover-stats" style="font-weight:700;color:#e2e8f0;margin-bottom:18px">Wave 1 • Score 0</p>
+    <div class="settings-btns">
+      <button class="g-btn lime" id="retry-btn">↻ FIGHT AGAIN</button>
+      <button class="g-btn gold" id="go-armory-btn">🛡 ARMORY</button>
+    </div>
+  </div>
+</div>
+
+  <!-- EXTERNALIZED STUDIO WEBGL BUILD PAYLOAD & FRAMEWORK -->
+  <script src="./Build/game.framework.js"></script>
+</body>
+</html>
