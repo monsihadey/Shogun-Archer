@@ -1,0 +1,19 @@
+{
+  "productName": "Shogun Archers",
+  "companyName": "Studio WebGL",
+  "productVersion": "2.8.0",
+  "platform": "WebGL 2.0 / Poki HTML5 SDK v2",
+  "orientation": "landscape",
+  "entryPoint": "index.html",
+  "files": [
+    "index.html",
+    "TemplateData/style.css",
+    "TemplateData/favicon.ico",
+    "TemplateData/favicon.png",
+    "TemplateData/apple-touch-icon.png",
+    "TemplateData/manifest.json",
+    "Build/three.min.js",
+    "Build/game.core.js",
+    "Build/game.framework.js"
+  ]
+}
